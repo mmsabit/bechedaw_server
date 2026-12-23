@@ -1,0 +1,48 @@
+import type { ObjectId } from "mongodb";
+import { db } from "../../config/db.ts";
+
+export type OrderStatus =
+  | "PENDING"
+  | "CONFIRMED"
+  | "PROCESSING"
+  | "SHIPPED"
+  | "DELIVERED"
+  | "CANCELLED"
+  | "RETURNED";
+
+export type PaymentMethod =
+  | "CASH_ON_DELIVERY"
+  | "CARD"
+
+
+
+export interface OrderSeller {
+  id: string;
+  name: string;
+  image:string
+}
+
+export interface OrderCustomer {
+  name: string;
+  phone: string;
+  address: string;
+  note: string;
+  id: string;
+}
+
+export interface Order {
+  _id: string;
+  menuId: string;
+  menuName: string;
+  menuImage:string;
+  vendor: OrderSeller;
+  quantity: number;
+  unitPrice: number;
+  subtotal: number;
+  payment: string ;
+  order_status: OrderStatus;
+  deliveryDate?: string;
+  customer: OrderCustomer;
+}
+
+export const userCollection = db.collection<Order>('order')
