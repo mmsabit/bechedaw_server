@@ -66,22 +66,22 @@ const getOrdersByCustomerId = async (req: Request, res: Response) => {
     }
 };
 
-const getOrdersByVendorId = async (req: Request, res: Response) => {
+const getOrdersBySellerId = async (req: Request, res: Response) => {
     try {
-        const vendorIdParam = req.params.vendorId;
-        const vendorId = Array.isArray(vendorIdParam)
-            ? vendorIdParam[0]
-            : vendorIdParam;
-        if (!vendorId?.trim()) {
-            res.status(400).json({ message: "Vendor ID is required" });
+        const sellerIdParam = req.params.sellerId;
+        const sellerId = Array.isArray(sellerIdParam)
+            ? sellerIdParam[0]
+            : sellerIdParam;
+        if (!sellerId?.trim()) {
+            res.status(400).json({ message: "Seller ID is required" });
             return;
         }
         res.status(200).json(
-            await orderService.getOrdersByVendorId(vendorId.trim()),
+            await orderService.getOrdersBySellerId(sellerId.trim()),
         );
     } catch (error) {
         res.status(500).json({
-            message: "Failed to load vendor orders",
+            message: "Failed to load seller orders",
             error: error instanceof Error ? error.message : "Unknown error",
         });
     }
@@ -90,10 +90,10 @@ const getOrdersByVendorId = async (req: Request, res: Response) => {
 const createOrder = async (req: Request, res: Response) => {
     try {
         const requiredFields = [
-            "menuId",
-            "menuName",
-            "menuImage",
-            "vendor",
+            "listingId",
+            "listingName",
+            "listingImage",
+            "seller",
             "quantity",
             "unitPrice",
             "payment",
@@ -193,7 +193,7 @@ export default {
     getAllOrders,
     getOrderById,
     getOrdersByCustomerId,
-    getOrdersByVendorId,
+    getOrdersBySellerId,
     createOrder,
     updateOrder,
 };

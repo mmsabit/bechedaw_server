@@ -9,10 +9,10 @@ import {
 } from "./order.model.ts";
 
 export type OrderInput = {
-    menuId: string;
-    menuName: string;
-    menuImage: string;
-    vendor: OrderSeller;
+    listingId: string;
+    listingName: string;
+    listingImage: string;
+    seller: OrderSeller;
     quantity: number;
     unitPrice: number;
     payment: PaymentMethod;
@@ -32,16 +32,16 @@ const getOrderById = async (id: string): Promise<Order | null> => {
 const getOrdersByCustomerId = async (customerId: string): Promise<Order[]> =>
     orderCollection.find({ "customer.id": customerId }).toArray();
 
-const getOrdersByVendorId = async (vendorId: string): Promise<Order[]> =>
-    orderCollection.find({ "vendor.id": vendorId }).toArray();
+const getOrdersBySellerId = async (sellerId: string): Promise<Order[]> =>
+    orderCollection.find({ "seller.id": sellerId }).toArray();
 
 const createOrder = async (data: OrderInput): Promise<Order> => {
     const order: Order = {
         _id: new ObjectId(),
-        menuId: data.menuId,
-        menuName: data.menuName,
-        menuImage: data.menuImage,
-        vendor: data.vendor,
+        listingId: data.listingId,
+        listingName: data.listingName,
+        listingImage: data.listingImage,
+        seller: data.seller,
         quantity: data.quantity,
         unitPrice: data.unitPrice,
         subtotal: data.quantity * data.unitPrice,
@@ -62,10 +62,10 @@ const updateOrder = async (
     if (!ObjectId.isValid(id)) return null;
 
     const allowedFields: (keyof OrderInput)[] = [
-        "menuId",
-        "menuName",
-        "menuImage",
-        "vendor",
+        "listingId",
+        "listingName",
+        "listingImage",
+        "seller",
         "quantity",
         "unitPrice",
         "payment",
@@ -109,7 +109,7 @@ export default {
     getAllOrders,
     getOrderById,
     getOrdersByCustomerId,
-    getOrdersByVendorId,
+    getOrdersBySellerId,
     createOrder,
     updateOrder,
 };

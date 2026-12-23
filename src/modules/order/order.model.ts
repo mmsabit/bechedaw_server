@@ -32,10 +32,10 @@ export interface OrderCustomer {
 
 export interface Order {
   _id: ObjectId;
-  menuId: string;
-  menuName: string;
-  menuImage:string;
-  vendor: OrderSeller;
+  listingId: string;
+  listingName: string;
+  listingImage:string;
+  seller: OrderSeller;
   quantity: number;
   unitPrice: number;
   subtotal: number;
