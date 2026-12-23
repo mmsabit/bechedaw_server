@@ -66,6 +66,18 @@ const getActiveListings = async (_req: Request, res: Response) => {
     }
 };
 
+const searchListings = async (req: Request, res: Response) => {
+    try {
+        const listings = await listingService.searchListings(req.query);
+        res.status(200).json(listings);
+    } catch (error) {
+        res.status(500).json({
+            message: "Failed to search listings",
+            error: error instanceof Error ? error.message : "Unknown error",
+        });
+    }
+};
+
 const createListing = async (req: Request, res: Response) => {
     try {
         const requiredFields = [
@@ -169,6 +181,7 @@ export default {
     getListingById,
     getListingsBySellerId,
     getActiveListings,
+    searchListings,
     createListing,
     updateListing,
     deleteListing,
