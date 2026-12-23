@@ -31,7 +31,7 @@ export interface OrderCustomer {
 }
 
 export interface Order {
-  _id: string;
+  _id: ObjectId;
   menuId: string;
   menuName: string;
   menuImage:string;
@@ -39,10 +39,10 @@ export interface Order {
   quantity: number;
   unitPrice: number;
   subtotal: number;
-  payment: string ;
+  payment: PaymentMethod;
   order_status: OrderStatus;
   deliveryDate?: string;
   customer: OrderCustomer;
 }
 
-export const userCollection = db.collection<Order>('order')
+export const orderCollection = db.collection<Order>('order')
