@@ -17,6 +17,7 @@ export type ListingInput = {
     seller: ProductSeller;
     location: string;
     status?: ListingStatus;
+    stock: number;
 };
 
 const getAllListings = async (): Promise<ProductListing[]> => {
@@ -31,6 +32,23 @@ const getListingById = async (id: string): Promise<ProductListing | null> => {
     return listingCollection.findOne({ _id: new ObjectId(id) });
 };
 
+const getListingsBySellerId = async (
+    sellerId: string,
+): Promise<ProductListing[]> => {
+    return listingCollection
+        .find({
+            $or: [
+                { "seller.id": sellerId },
+                { seller: sellerId },
+            ],
+        })
+        .toArray();
+};
+
+const getActiveListings = async (): Promise<ProductListing[]> => {
+    return listingCollection.find({ status: "ACTIVE" }).toArray();
+};
+
 const createListing = async (data: ListingInput): Promise<ProductListing> => {
     const listing: ProductListing = {
         _id: new ObjectId(),
@@ -43,6 +61,7 @@ const createListing = async (data: ListingInput): Promise<ProductListing> => {
         seller: data.seller,
         location: data.location,
         status: data.status ?? "PENDING",
+        stock: data.stock,
     };
 
     await listingCollection.insertOne(listing);
@@ -67,6 +86,7 @@ const updateListing = async (
         "seller",
         "location",
         "status",
+        "stock",
     ];
 
     const fieldsToUpdate: Record<string, unknown> = {};
@@ -100,6 +120,8 @@ const deleteListing = async (id: string): Promise<boolean> => {
 export default {
     getAllListings,
     getListingById,
+    getListingsBySellerId,
+    getActiveListings,
     createListing,
     updateListing,
     deleteListing,

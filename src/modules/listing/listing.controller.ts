@@ -32,6 +32,40 @@ const getListingById = async (req: Request, res: Response) => {
     }
 };
 
+const getListingsBySellerId = async (req: Request, res: Response) => {
+    try {
+        const sellerIdParam = req.params.sellerId;
+        const sellerId = Array.isArray(sellerIdParam)
+            ? sellerIdParam[0]
+            : sellerIdParam;
+
+        if (!sellerId?.trim()) {
+            res.status(400).json({ message: "Seller ID is required" });
+            return;
+        }
+
+        const listings = await listingService.getListingsBySellerId(sellerId.trim());
+        res.status(200).json(listings);
+    } catch (error) {
+        res.status(500).json({
+            message: "Failed to load seller listings",
+            error: error instanceof Error ? error.message : "Unknown error",
+        });
+    }
+};
+
+const getActiveListings = async (_req: Request, res: Response) => {
+    try {
+        const listings = await listingService.getActiveListings();
+        res.status(200).json(listings);
+    } catch (error) {
+        res.status(500).json({
+            message: "Failed to load active listings",
+            error: error instanceof Error ? error.message : "Unknown error",
+        });
+    }
+};
+
 const createListing = async (req: Request, res: Response) => {
     try {
         const requiredFields = [
@@ -43,16 +77,31 @@ const createListing = async (req: Request, res: Response) => {
             "images",
             "seller",
             "location",
+            "stock",
         ];
 
-        const missingField = requiredFields.find((field) => !req.body[field]);
+        const missingField = requiredFields.find((field) =>
+            req.body[field] === undefined ||
+            req.body[field] === null ||
+            req.body[field] === ""
+        );
 
         if (missingField) {
             res.status(400).json({ message: `${missingField} is required` });
             return;
         }
 
-        const listing = await listingService.createListing(req.body);
+        const stock = Number(req.body.stock);
+        if (!Number.isInteger(stock) || stock < 0) {
+            res.status(400).json({ message: "Stock must be a valid whole number" });
+            return;
+        }
+
+        const listing = await listingService.createListing({
+            ...req.body,
+            price: Number(req.body.price),
+            stock,
+        });
         res.status(201).json(listing);
     } catch (error) {
         res.status(500).json({
@@ -65,7 +114,22 @@ const createListing = async (req: Request, res: Response) => {
 const updateListing = async (req: Request, res: Response) => {
     try {
         const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-        const listing = await listingService.updateListing(id, req.body);
+        const updateData = { ...req.body };
+
+        if (Object.prototype.hasOwnProperty.call(updateData, "stock")) {
+            const stock = Number(updateData.stock);
+            if (!Number.isInteger(stock) || stock < 0) {
+                res.status(400).json({ message: "Stock must be a valid whole number" });
+                return;
+            }
+            updateData.stock = stock;
+        }
+
+        if (Object.prototype.hasOwnProperty.call(updateData, "price")) {
+            updateData.price = Number(updateData.price);
+        }
+
+        const listing = await listingService.updateListing(id, updateData);
 
         if (!listing) {
             res.status(404).json({ message: "Listing not found or no fields provided" });
@@ -103,6 +167,8 @@ const deleteListing = async (req: Request, res: Response) => {
 export default {
     getAllListings,
     getListingById,
+    getListingsBySellerId,
+    getActiveListings,
     createListing,
     updateListing,
     deleteListing,

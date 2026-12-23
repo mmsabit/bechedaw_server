@@ -29,7 +29,7 @@ export interface ProductListing {
   price: number;
   condition: ProductCondition;
   images: string;
-  seller: ProductSeller;
+  seller: ProductSeller | string;
   location: string;
   status: ListingStatus;
   stock:number;
