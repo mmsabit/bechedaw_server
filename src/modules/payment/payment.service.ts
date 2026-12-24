@@ -24,6 +24,11 @@ const getPaymentById = async (id: string): Promise<Payments | null> => {
     return paymentCollection.findOne({ _id: new ObjectId(id) });
 };
 
+const getPaymentByTransactionId = async (
+    transactionId: string,
+): Promise<Payments | null> =>
+    paymentCollection.findOne({ transactionId });
+
 const getPaymentsByOrderId = async (orderId: string): Promise<Payments[]> =>
     paymentCollection.find({ orderId }).toArray();
 
@@ -125,6 +130,7 @@ const initiateSslCommerzPayment = async (
 export default {
     getAllPayments,
     getPaymentById,
+    getPaymentByTransactionId,
     getPaymentsByOrderId,
     getPaymentsByCustomerId,
     createPayment,

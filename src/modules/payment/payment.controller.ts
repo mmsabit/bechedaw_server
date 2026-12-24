@@ -36,6 +36,33 @@ const getPaymentById = async (req: Request, res: Response) => {
     }
 };
 
+const getPaymentByTransactionId = async (req: Request, res: Response) => {
+    try {
+        const transactionId = Array.isArray(req.params.transactionId)
+            ? req.params.transactionId[0]
+            : req.params.transactionId;
+        if (!transactionId?.trim()) {
+            res.status(400).json({ message: "Transaction ID is required" });
+            return;
+        }
+
+        const payment = await paymentService.getPaymentByTransactionId(
+            transactionId.trim(),
+        );
+        if (!payment) {
+            res.status(404).json({ message: "Payment not found" });
+            return;
+        }
+
+        res.status(200).json(payment);
+    } catch (error) {
+        res.status(500).json({
+            message: "Failed to load payment",
+            error: error instanceof Error ? error.message : "Unknown error",
+        });
+    }
+};
+
 const getPaymentsByOrderId = async (req: Request, res: Response) => {
     try {
         const orderId = Array.isArray(req.params.orderId)
@@ -185,8 +212,12 @@ const handleGatewayCallback = async (
     res: Response,
     status: PaymentStatus,
 ) => {
-    const transactionId = typeof req.body?.tran_id === "string"
-        ? req.body.tran_id
+    const payload: Record<string, unknown> = {
+        ...(typeof req.query === "object" ? req.query : {}),
+        ...(typeof req.body === "object" ? req.body : {}),
+    };
+    const transactionId = typeof payload.tran_id === "string"
+        ? payload.tran_id.trim()
         : undefined;
     if (!transactionId) {
         res.status(400).json({ message: "Transaction ID is required" });
@@ -196,7 +227,7 @@ const handleGatewayCallback = async (
     const payment = await paymentService.updatePaymentStatus(
         transactionId,
         status,
-        req.body,
+        payload,
     );
     if (!payment) {
         res.status(404).json({ message: "Payment not found" });
@@ -218,12 +249,15 @@ const ipn = (req: Request, res: Response) =>
     handleGatewayCallback(
         req,
         res,
-        req.body?.status === "VALID" ? "PAID" : "FAILED",
+        req.body?.status === "VALID" || req.query?.status === "VALID"
+            ? "PAID"
+            : "FAILED",
     );
 
 export default {
     getAllPayments,
     getPaymentById,
+    getPaymentByTransactionId,
     getPaymentsByOrderId,
     getPaymentsByCustomerId,
     createPayment,
