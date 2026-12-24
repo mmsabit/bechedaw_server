@@ -1,4 +1,5 @@
 import { ObjectId } from "mongodb";
+import SSLCommerzPayment from "sslcommerz-lts";
 import {
     paymentCollection,
     type PaymentCustomer,
@@ -65,6 +66,62 @@ const updatePaymentStatus = async (
         { returnDocument: "after" },
     );
 
+const initiateSslCommerzPayment = async (
+    payment: Payments,
+    baseUrl: string,
+): Promise<{ url?: string }> => {
+    const storeId = process.env.SSLCOMMERZ_STORE_ID;
+    const storePassword = process.env.SSLCOMMERZ_STORE_PASS;
+    if (!storeId || !storePassword) {
+        throw new Error("SSLCOMMERZ_STORE_ID and SSLCOMMERZ_STORE_PASS are required");
+    }
+
+    const sslcz = new SSLCommerzPayment(
+        storeId,
+        storePassword,
+        process.env.SSLCOMMERZ_STORE_IS_LIVE === "true",
+    );
+
+    const clientUrl = process.env.CLIENT_URI?.replace(/\/+$/, "");
+    if (!clientUrl) {
+        throw new Error("CLIENT_URI is required");
+    }
+
+    const data = {
+        total_amount: payment.amount,
+        currency: payment.currency,
+        tran_id: payment.transactionId,
+        success_url: `${clientUrl}/payment/success`,
+        fail_url: `${clientUrl}/payment/fail`,
+        cancel_url: `${clientUrl}/payment/cancel`,
+        ipn_url: `${baseUrl}/api/v1/payment/ipn`,
+        shipping_method: "Courier",
+        product_name: `Order ${payment.orderId}`,
+        product_category: "General",
+        product_profile: "general",
+        cus_name: payment.customer.name,
+        cus_email: payment.customer.email,
+        cus_add1: payment.customer.address,
+        cus_add2: payment.customer.address,
+        cus_city: payment.customer.city,
+        cus_state: payment.customer.city,
+        cus_postcode: payment.customer.postcode,
+        cus_country: payment.customer.country,
+        cus_phone: payment.customer.phone,
+        cus_fax: payment.customer.phone,
+        ship_name: payment.customer.name,
+        ship_add1: payment.customer.address,
+        ship_add2: payment.customer.address,
+        ship_city: payment.customer.city,
+        ship_state: payment.customer.city,
+        ship_postcode: payment.customer.postcode,
+        ship_country: payment.customer.country,
+    };
+
+    const response = await sslcz.init(data);
+    return { url: response.GatewayPageURL };
+};
+
 export default {
     getAllPayments,
     getPaymentById,
@@ -72,4 +129,5 @@ export default {
     getPaymentsByCustomerId,
     createPayment,
     updatePaymentStatus,
+    initiateSslCommerzPayment,
 };
