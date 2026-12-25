@@ -5,6 +5,7 @@ import { catRouter } from "../modules/listing-cat/cat.route.ts";
 import { listingRouter } from "../modules/listing/listing.route.ts";
 import { orderRouter } from "../modules/order/order.route.ts";
 import { paymentRouter } from "../modules/payment/payment.routes.ts";
+import { chatRouter } from "../modules/chat/chat.routes.ts";
 
 
 
@@ -16,6 +17,7 @@ router.use('/category', catRouter);
 router.use('/listing', listingRouter);
 router.use('/order', orderRouter);
 router.use('/payment', paymentRouter);
+router.use('/chat', chatRouter);
 
 
 export default router
