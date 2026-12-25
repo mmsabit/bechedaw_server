@@ -8,7 +8,7 @@ interface ErrorResponse {
 
 export const VerifyToken = async (req: Request, res: Response<ErrorResponse>, next: NextFunction): Promise<Response<ErrorResponse> | void> =>{
     const publicGetPaths = [
-        /^\/api\/v1\/listing(?:\/activesell|\/search)?\/?$/,
+        /^\/api\/v1\/listing(?:\/search)?\/?$/,
         /^\/api\/v1\/listing\/[^/]+\/?$/,
         /^\/api\/v1\/category(?:\/[^/]+)?\/?$/,
     ];
