@@ -6,10 +6,13 @@ import { listingRouter } from "../modules/listing/listing.route.ts";
 import { orderRouter } from "../modules/order/order.route.ts";
 import { paymentRouter } from "../modules/payment/payment.routes.ts";
 import { chatRouter } from "../modules/chat/chat.routes.ts";
+import { VerifyToken } from "../jwt/jwt.ts";
 
 
 
 const router = Router();
+
+router.use(VerifyToken);
 
 router.use('/user', userRouter);
 router.use('/seller', sellerRouter);
