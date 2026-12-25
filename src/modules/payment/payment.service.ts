@@ -1,5 +1,5 @@
+import { createRequire } from "node:module";
 import { ObjectId } from "mongodb";
-import SSLCommerzPayment from "sslcommerz-lts";
 import {
     paymentCollection,
     type PaymentCustomer,
@@ -7,6 +7,22 @@ import {
     type Payments,
     type PaymentStatus,
 } from "./payment.model.ts";
+
+type SSLCommerzPaymentClient = {
+    init(data: Record<string, unknown>): Promise<{
+        GatewayPageURL?: string;
+        [key: string]: unknown;
+    }>;
+};
+
+type SSLCommerzPaymentConstructor = new (
+    storeId: string,
+    storePassword: string,
+    isLive: boolean,
+) => SSLCommerzPaymentClient;
+
+const require = createRequire(import.meta.url);
+const SSLCommerzPayment = require("sslcommerz-lts") as SSLCommerzPaymentConstructor;
 
 export type CreatePaymentInput = {
     orderId: string;
